@@ -67,7 +67,8 @@ uv run jupyter lab analysis.ipynb
 [311 Service Requests from 2010 to Present](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9),
 NYC Open Data. [`scripts/fetch_311.py`](scripts/fetch_311.py) downloads a **deterministic 10% sample**: every
 request whose ID ends in 0. It keeps six columns: ID, created and closed times, agency, complaint type and
-borough. Counts marked *est.* are multiplied by 10.
+borough. Counts marked *est.* are divided by `SAMPLE_RATE` (0.10), set once in the notebook's load cell,
+to estimate the city's real totals.
 
 ```bash
 uv run python scripts/fetch_311.py                 # download 2025 (slow: the public API often returns 503s)
