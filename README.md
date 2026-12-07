@@ -10,22 +10,23 @@ was about, when it arrived, which agency took it and when it was closed.
 
 ## What the data shows
 
-Covers January to June 2025 for all boroughs, from a 10% sample of about 176,000 requests. The second half
-of 2025 is being added.
+Covers all of 2025 in every borough: about 3.66 million requests, estimated from a 10% sample of 365,715.
 
 - **311 is a weekday-morning service.** Volume peaks around 10am Monday to Thursday. The one late-night
-  hotspot is Saturday from 10pm to midnight, which is noise complaints.
+  hotspot is Saturday from 10pm to midnight, when about two-thirds of requests are
+  noise complaints (against under a quarter across the week).
 - **Two-thirds of requests fall into 15 types.** Illegal parking leads, ahead of residential noise and
   heat or hot water.
 - **Response time depends almost entirely on which agency gets the request.** The median request closes in
-  about 8 hours. Police requests close in about an hour, Buildings takes about two weeks, and helicopter
+  under 7 hours. Police requests close in about an hour, Buildings takes about 12 days, and helicopter
   noise complaints, which go to Economic Development, take most of a year.
-- **Heat complaints are a winter problem.** They fall from about 20,000 a week in January to about 1,000 by
-  June, while illegal parking barely moves.
-- **One spike is not what it looks like.** Residential noise runs at four times its usual level for the
-  first 13 days of January. 85% of those requests came from the Bronx (30% the rest of the time), and they
-  were spread evenly through the day instead of peaking at night. That points to a burst of repeat reports,
-  not a citywide change.
+- **Heat complaints follow the heating season.** They fall below 1,000 a week from June to September,
+  return in October and reach about 17,000 a week in December. Illegal parking barely moves all year.
+- **Residential noise comes in Bronx-heavy bursts.** Early January, mid-October and early December run at
+  several times the usual level. In December and January about 70% of residential noise requests come
+  from the Bronx, against under 25% in summer, and fewer of them arrive late at night, when ordinary noise
+  complaints peak. That looks like bursts of repeat reports from a limited area rather than a citywide
+  change. Confirming it would need the address fields, which the sample leaves out.
 
 | | |
 |---|---|
@@ -76,5 +77,6 @@ uv run python scripts/fetch_311.py --cached-only   # rebuild the data file from 
 ```
 
 **Caveats.** A 10% sample makes small categories noisy, especially with the borough filter on. Time to close
-is when the city marked a request closed, not when the problem was fixed. And request volume is not problem
+is when the city marked a request closed, not when the problem was fixed, and covers closed requests
+only, so the slowest agencies' medians are probably understated. And request volume is not problem
 volume: one loud party can produce dozens of calls, and some neighborhoods use 311 more than others.
