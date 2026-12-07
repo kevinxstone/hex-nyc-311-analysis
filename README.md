@@ -4,7 +4,8 @@ I build voice AI that answers inbound calls for law firms, so I wanted to look a
 request line I could find: **NYC 311**, the city's non-emergency number. Every request is public: what it
 was about, when it arrived, which agency took it and when it was closed.
 
-**Live Hex app:** _link coming_
+**Live Hex app:** [NYC 311 in 2025](https://app.hex.tech/01a251bf-7eb7-725d-875a-d425964e15d1/app/NYC-311-in-2025-035Ah5ssoUObY6BXGLJ4Vi/latest). It is a view-only report with a borough filter, and no
+sign-in is needed.
 
 ![When requests come in](images/1_when.png)
 
@@ -50,9 +51,44 @@ file holds.
 
 ### In Hex
 
-The notebook imports into Hex directly. It reads the data file from this repo's raw GitHub URL, so no
-upload is needed. In the Hex version, each DuckDB query is a SQL cell on the `df` DataFrame, `borough` is a
-Dropdown input, and the App view shows the four charts and their findings.
+[NYC 311 in 2025](https://app.hex.tech/01a251bf-7eb7-725d-875a-d425964e15d1/app/NYC-311-in-2025-035Ah5ssoUObY6BXGLJ4Vi/latest) is a report with the code hidden. A viewer sees the title and intro, a
+**Borough** dropdown, the year in three numbers (estimated requests, median time to close, share closed
+within 24 hours), the four questions with their charts, the residential-noise-by-month table from "Bursts
+worth checking", and the findings and caveats. The dropdown offers All (the default), Bronx, Brooklyn,
+Manhattan, Queens and Staten Island. Changing it recalculates every number and chart except the
+noise-by-month table, which always covers all boroughs, as it does in the notebook:
+
+| Borough | Sampled requests | Estimated requests | Median time to close | Busiest hour |
+|---|---|---|---|---|
+| All | 365,715 | about 3,657,150 | 6.6 hours | Monday 10:00 |
+| Bronx | 83,577 | about 835,770 | 9.3 hours | Saturday 22:00 |
+
+#### From Jupyter to Hex
+
+The Hex project started as this notebook, imported unchanged. It ran as it was: the data loads from this
+repo's raw GitHub URL, and DuckDB was already available in Hex. Then:
+
+- **SQL cells.** The six DuckDB queries are Hex SQL cells with Dataframes as their source, querying `df`
+  (`calls`, for `noise_by_month`). The Python cells lost their `duckdb.sql(...).df()` calls and kept the
+  charts.
+- **Jinja.** `{SAMPLE_RATE}` in the f-strings became `{{ SAMPLE_RATE }}`.
+- **Output names.** Each SQL cell keeps the notebook's variable name except `headline`, which is
+  `headline_df`. Its Python cell starts with `headline = headline_df.iloc[0]`, because a SQL cell returns a
+  DataFrame and the print lines need a single row.
+- **`weekly`, dates.** Jinja can't format dates inline, so a new Python cell above the query computes
+  `first_week`, `last_week_end`, `first_week_str` and `last_week_end_str`. The first two moved out of the
+  chart cell, because Hex doesn't let two cells define the same variable.
+- **`weekly`, parameters.** Hex passes Jinja values as bound query parameters, so `'{{ first_week_str }}'`
+  in quotes fails with "Parameter argument/count mismatch". `CAST({{ first_week_str }} AS TIMESTAMP)` works.
+- **`weekly`, week column.** `DATE_TRUNC('week', created_date)` came back as plain dates in Hex, which broke
+  the chart's comparison with `pd.Timestamp`. The column is now
+  `CAST(DATE_TRUNC('week', created_date) AS TIMESTAMP) AS week`.
+- **Borough input.** `borough` is a Dropdown input above the Filter cell, and `borough = "All"` is deleted
+  from that cell so it no longer overrides the dropdown.
+- **The app.** A classic app with the code hidden. It leaves out the Setup, Load, Clean and Filter sections
+  and the raw SQL result tables.
+- **This repo.** `analysis.ipynb` is unchanged: it still uses DuckDB and runs locally as described below. The
+  Hex project has not been exported back into the repo.
 
 ## Run it locally
 
